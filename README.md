@@ -13,4 +13,4 @@ Portfolio: https://mjkvcvc.github.io/komercijala/
 | Predlošci službenih dopisa | Word, Excel | gotovo |
 | Urudžbeni zapisnik i evidencija pošte | Excel | gotovo |
 
-> Svi podaci u primjerima (osobe, tvrtke, OIB-i, IBAN-i) su izmišljeni. Projekti su izrađeni uz pomoć AI alata.
+> Svi podaci u primjerima (osobe, tvrtke, OIB-i, IBAN-i) su izmišljeni.
