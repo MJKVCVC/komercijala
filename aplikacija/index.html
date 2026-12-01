@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narudžbe i zaliha</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf7fb;--surface:#fff;--ink:#111816;--muted:#5b6662;--line:#e3e7e4;--brand:#7b3f9e;--soft:#f5ecf8;--red:#b3261e;--redbg:#fdecea;--green:#1b7f3b;--greenbg:#e6f6ea;--amber:#8a5a00;--amberbg:#fff3d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15.5px/1.5 Manrope,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px 0}
+h1{font-size:1.35rem;margin:0;letter-spacing:-.02em}h1 a{display:block;font-size:.82rem;color:var(--muted);font-weight:600;text-decoration:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:#b9a4c4}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+button.p,nav button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+button.s{padding:5px 10px;font-size:.85rem}button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 14px}
+.row{display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:12px;align-items:end}
+label{display:block;font-size:.84rem;font-weight:700;color:var(--muted)}
+input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin-top:4px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;font-size:.78rem;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.b{display:inline-block;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:8px;background:var(--soft);color:var(--brand);white-space:nowrap}
+.b.r{background:var(--redbg);color:var(--red)}.b.g{background:var(--greenbg);color:var(--green)}.b.a{background:var(--amberbg);color:var(--amber)}
+#msg{min-height:24px;font-weight:700;margin:0 0 8px}#msg.r{color:var(--red)}#msg.g{color:var(--green)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.bar label{flex:1;min-width:160px}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}.sum b{font-size:1.15rem}
+.act{display:flex;gap:6px;flex-wrap:wrap}footer{color:var(--muted);font-size:.84rem}
+.empty{color:var(--muted);padding:14px 8px}#print{display:none}
+@media(max-width:720px){.row{grid-template-columns:1fr}}
+@media print{.wrap{display:none}#print{display:block;padding:20px;font-size:14px}#print table{min-width:0;margin:18px 0}body{background:#fff}#print h2{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><a href="../">← Portfolio</a>Narudžbe i zaliha</h1>
+  <nav role="tablist" aria-label="Prikaz"><button role="tab" data-v="nova">Nova narudžba</button><button role="tab" data-v="lista">Narudžbe</button><button role="tab" data-v="zaliha">Zaliha</button></nav>
+</header>
+<p id="msg" role="status" aria-live="polite"></p>
+<main id="main"></main>
+<footer>Samostalni projekt, 2026., izrađen uz pomoć AI alata. Podaci su izmišljeni i spremaju se samo u ovaj preglednik. <button class="s" id="reset">Vrati početne podatke</button></footer>
+</div>
+<section id="print"></section>
+<script>
+'use strict';
+const KEY='komercijala-app-v1', ST=['Zaprimljeno','Pakirano','Poslano','Fakturirano'];
+const seed=()=>({next:4,items:[
+ {s:'KOL-101',n:'Dječja kolica 2u1, siva',e:'Pram 2in1, grey',v:219,m:349,q:9,min:5},{s:'KOL-102',n:'Dječja kolica 3u1, crna',e:'Pram 3in1, black',v:289,m:459,q:3,min:4},
+ {s:'AUT-201',n:'Autosjedalica i-Size 40–105 cm',e:'i-Size car seat 40–105 cm',v:118,m:189,q:14,min:6},{s:'AUT-203',n:'ISOFIX baza',e:'ISOFIX base',v:92,m:149,q:6,min:3},
+ {s:'NAM-301',n:'Hranilica sklopiva',e:'Foldable high chair',v:56,m:89,q:12,min:5},{s:'NAM-303',n:'Ljuljačka za bebe',e:'Baby swing',v:69,m:109,q:2,min:3},
+ {s:'OPR-401',n:'Set bočica 3/1',e:'Bottle set 3 pcs',v:9.4,m:16.9,q:60,min:20},{s:'OPR-402',n:'Grijač bočica',e:'Bottle warmer',v:18.2,m:29.9,q:15,min:8}],
+ customers:[{n:'Baby kutak d.o.o.',t:'B2B',r:12},{n:'Mali princ obrt',t:'B2B',r:8},{n:'Zvjezdica trgovina d.o.o.',t:'B2B',r:15},{n:'Ana Primjer',t:'Web',r:0},{n:'Ivan Primjer',t:'Web',r:0}],
+ orders:[{id:'N-001',d:'2026-11-26',c:'Baby kutak d.o.o.',st:3,x:false,l:[{s:'KOL-101',n:'Dječja kolica 2u1, siva',e:'Pram 2in1, grey',q:4,net:219,r:12,o:770.88,u:963.6}]},
+  {id:'N-002',d:'2026-11-30',c:'Ana Primjer',st:1,x:false,l:[{s:'NAM-301',n:'Hranilica sklopiva',e:'Foldable high chair',q:1,net:71.2,r:0,o:71.2,u:89}]},
+  {id:'N-003',d:'2026-12-01',c:'Mali princ obrt',st:0,x:false,l:[{s:'OPR-401',n:'Set bočica 3/1',e:'Bottle set 3 pcs',q:20,net:9.4,r:8,o:172.96,u:216.2}]}]});
+let db; try{db=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){db=seed()}
+let view='nova', cart=[], cust='', flt={q:'',s:''};
+const $=s=>document.querySelector(s), r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=(x,l='hr-HR')=>new Intl.NumberFormat(l,{style:'currency',currency:'EUR'}).format(x);
+const dat=(d,l='hr-HR')=>new Date(d+'T12:00').toLocaleDateString(l);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const item=s=>db.items.find(i=>i.s===s), customer=n=>db.customers.find(c=>c.n===n);
+const tot=o=>r2(o.l.reduce((a,l)=>a+l.u,0));
+const say=(t,c='g')=>{const m=$('#msg');m.textContent=t;m.className=c};
+function line(it,q,c){
+  if(c.t==='Web'){const u=r2(q*it.m);return{s:it.s,n:it.n,e:it.e,q,net:r2(it.m/1.25),r:0,o:r2(u/1.25),u}}
+  const o=r2(q*it.v*(1-c.r/100));return{s:it.s,n:it.n,e:it.e,q,net:it.v,r:c.r,o,u:r2(o+r2(o*.25))};
+}
+function vNova(){
+  return `<section class="card"><h2>Nova narudžba</h2><div class="row">
+  <label>Kupac<input id="kupac" list="dlk" value="${esc(cust)}" placeholder="Upišite naziv kupca" autocomplete="off"></label>
+  <label>Artikl<input id="art" list="dla" placeholder="Šifra ili naziv" autocomplete="off"></label>
+  <label>Količina<input id="kol" type="number" min="1" step="1" value="1"></label><button class="p" id="add">Dodaj</button></div>
+  <datalist id="dlk">${db.customers.map(k=>`<option value="${esc(k.n)}">${k.t}${k.r?', rabat '+k.r+' %':''}</option>`).join('')}</datalist>
+  <datalist id="dla">${db.items.map(i=>`<option value="${esc(i.s+' – '+i.n)}">na zalihi: ${i.q}</option>`).join('')}</datalist></section>
+  <section class="card" id="box">${vCart()}</section>`;
+}
+function vCart(){
+  const c=customer(cust), ls=c?cart.map(x=>line(item(x.s),x.q,c)):[];
+  return `<h2>Stavke ${c?`<span class="b">${c.t}${c.r?' · rabat '+c.r+' %':''}</span>`:''}</h2>
+  ${cart.length?`<div class="scroll"><table><thead><tr><th>Šifra</th><th>Naziv</th><th class="n">Količina</th><th>Zaliha</th><th class="n">Osnovica</th><th class="n">Ukupno</th><th></th></tr></thead><tbody>
+  ${cart.map((x,i)=>{const it=item(x.s),ok=x.q<=it.q,l=ls[i];return`<tr><td>${it.s}</td><td>${esc(it.n)}</td><td class="n">${x.q}</td><td><span class="b ${ok?'g':'r'}">${ok?'U redu':'Nedostaje '+(x.q-it.q)}</span></td><td class="n">${l?eur(l.o):'–'}</td><td class="n">${l?eur(l.u):'–'}</td><td><button class="s" data-del="${i}" aria-label="Ukloni ${esc(it.n)}">Ukloni</button></td></tr>`}).join('')}</tbody></table></div>
+  <div class="sum"><b>${c?'Ukupno s PDV-om: '+eur(r2(ls.reduce((a,l)=>a+l.u,0))):'Odaberite kupca za izračun cijene'}</b><button class="p" id="ok" ${c&&cart.every(x=>x.q<=item(x.s).q)?'':'disabled'}>Potvrdi narudžbu</button></div>`:'<div class="empty">Još nema stavki. Odaberite artikl i količinu.</div>'}`;
+}
+function rows(){
+  const q=flt.q.toLowerCase();
+  return db.orders.filter(o=>(o.id+' '+o.c).toLowerCase().includes(q)&&(!flt.s||(o.x?'Otkazano':ST[o.st])===flt.s)).slice().reverse().map(o=>`<tr><td><b>${o.id}</b></td><td>${dat(o.d)}</td><td>${esc(o.c)}</td><td class="n">${eur(tot(o))}</td><td><span class="b ${o.x?'r':o.st===3?'g':o.st===0?'a':''}">${o.x?'Otkazano':ST[o.st]}</span></td><td><div class="act">${!o.x&&o.st<3?`<button class="s p" data-next="${o.id}">${ST[o.st+1]}</button>`:''}${!o.x&&o.st<2?`<button class="s" data-x="${o.id}">Otkaži</button>`:''}<button class="s" data-pr="hr|${o.id}">Ispis HR</button><button class="s" data-pr="en|${o.id}">Ispis EN</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nema narudžbi za odabrani filtar.</td></tr>';
+}
+const vLista=()=>`<section class="card"><h2>Narudžbe</h2><div class="bar"><label>Pretraga<input id="fq" value="${esc(flt.q)}" placeholder="Broj ili kupac"></label><label>Status<select id="fs"><option value="">Svi</option>${[...ST,'Otkazano'].map(s=>`<option ${s===flt.s?'selected':''}>${s}</option>`).join('')}</select></label><button id="csv">Izvezi CSV</button></div>
+<div class="scroll"><table><thead><tr><th>Broj</th><th>Datum</th><th>Kupac</th><th class="n">Ukupno</th><th>Status</th><th>Radnje</th></tr></thead><tbody id="tb">${rows()}</tbody></table></div></section>`;
+const vZaliha=()=>`<section class="card"><h2>Zaliha</h2><div class="scroll"><table><thead><tr><th>Šifra</th><th>Naziv</th><th class="n">VPC</th><th class="n">MPC</th><th class="n">Raspoloživo</th><th class="n">Minimum</th><th>Stanje</th><th>Zaprimi</th></tr></thead><tbody>
+${db.items.map(i=>`<tr><td>${i.s}</td><td>${esc(i.n)}</td><td class="n">${eur(i.v)}</td><td class="n">${eur(i.m)}</td><td class="n"><b>${i.q}</b></td><td class="n">${i.min}</td><td><span class="b ${i.q===0?'r':i.q<i.min?'a':'g'}">${i.q===0?'Rasprodano':i.q<i.min?'Naručiti':'U redu'}</span></td><td><div class="act"><input type="number" min="1" step="1" value="5" style="width:74px;margin:0;padding:5px 8px" aria-label="Količina za ${esc(i.n)}" id="in-${i.s}"><button class="s" data-in="${i.s}">Zaprimi</button></div></td></tr>`).join('')}</tbody></table></div></section>`;
+function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));$('#main').innerHTML={nova:vNova,lista:vLista,zaliha:vZaliha}[view]()}
+const whole=v=>{const n=Number(v);return Number.isInteger(n)&&n>0?n:0};
+function add(){
+  const t=$('#art').value.trim().toLowerCase(), q=whole($('#kol').value);
+  const hit=t?db.items.filter(i=>(i.s+' – '+i.n).toLowerCase()===t||i.s.toLowerCase()===t):[], part=t?db.items.filter(i=>(i.s+' '+i.n).toLowerCase().includes(t)):[];
+  const it=hit[0]||(part.length===1?part[0]:null);
+  if(!it)return say(part.length>1?'Više artikala odgovara upisu. Odaberite jedan s popisa.':'Artikl nije pronađen.','r');
+  if(!q)return say('Količina mora biti cijeli broj veći od nule.','r');
+  const ex=cart.find(x=>x.s===it.s);ex?ex.q+=q:cart.push({s:it.s,q});const n=cart.find(x=>x.s===it.s).q;render();
+  n>it.q?say(`Na zalihi je ${it.q} kom (${it.n}), nedostaje ${n-it.q}.`,'r'):say(`Dodano: ${it.n}`);$('#art').focus();
+}
+function confirmOrder(){
+  const c=customer(cust);if(!c||!cart.length||cart.some(x=>x.q>item(x.s).q))return say('Narudžbu nije moguće potvrditi.','r');
+  const now=new Date(),d=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const o={id:'N-'+String(db.next++).padStart(3,'0'),d,c:c.n,st:0,x:false,l:cart.map(x=>line(item(x.s),x.q,c))};
+  cart.forEach(x=>item(x.s).q-=x.q);db.orders.push(o);cart=[];cust='';save();view='lista';render();say(`Narudžba ${o.id} je zaprimljena, a zaliha rezervirana.`);
+}
+const L={hr:{t:'Potvrda narudžbe',d:'Datum',c:'Kupac',h:['Šifra','Naziv','Količina','Cijena','Rabat','Osnovica'],o:'Osnovica',v:'PDV 25 %',u:'Ukupno',x:'OTKAZANO',f:'Hvala na narudžbi.'},en:{t:'Order confirmation',d:'Date',c:'Customer',h:['Item no.','Description','Quantity','Unit price','Discount','Net amount'],o:'Net amount',v:'VAT 25%',u:'Total',x:'CANCELLED',f:'Thank you for your order.'}};
+function printDoc(lang,id){
+  const o=db.orders.find(x=>x.id===id),t=L[lang],lc=lang==='hr'?'hr-HR':'en-GB',net=r2(o.l.reduce((a,l)=>a+l.o,0)),u=tot(o);
+  $('#print').lang=lang;$('#print').innerHTML=`<p><b>Primjer Baby d.o.o.</b><br>Primjerna ulica 10, 42000 Varaždin</p><h2>${t.t} ${o.id}${o.x?' – '+t.x:''}</h2><p>${t.d}: ${dat(o.d,lc)}<br>${t.c}: <b>${esc(o.c)}</b></p><table><thead><tr>${t.h.map((h,i)=>`<th class="${i>1?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${o.l.map(l=>`<tr><td>${l.s}</td><td>${esc(lang==='hr'?l.n:l.e)}</td><td class="n">${l.q}</td><td class="n">${eur(l.net,lc)}</td><td class="n">${l.r} %</td><td class="n">${eur(l.o,lc)}</td></tr>`).join('')}</tbody></table><p class="n">${t.o}: ${eur(net,lc)}<br>${t.v}: ${eur(r2(u-net),lc)}<br><b>${t.u}: ${eur(u,lc)}</b></p><p>${t.f}</p>`;
+  window.print();
+}
+function csvText(){
+  const q=v=>{let s=String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},n=v=>'"'+v.toFixed(2).replace('.',',')+'"';
+  const out=[['Broj','Datum','Kupac','Status','Šifra','Naziv','Količina','Osnovica','Ukupno'].map(q).join(';')];
+  db.orders.forEach(o=>o.l.forEach(l=>out.push([q(o.id),q(dat(o.d)),q(o.c),q(o.x?'Otkazano':ST[o.st]),q(l.s),q(l.n),l.q,n(l.o),n(l.u)].join(';'))));
+  return'﻿'+out.join('\r\n');
+}
+function csv(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));a.download='narudzbe.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say('CSV je spremljen.')}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.v){view=D.v;say('');render()}
+  else if(b.id==='add')add(); else if(b.id==='ok')confirmOrder(); else if(b.id==='csv')csv();
+  else if(b.id==='reset'){if(D.sure){db=seed();cart=[];cust='';save();delete D.sure;b.textContent='Vrati početne podatke';render();say('Početni podaci su vraćeni.')}else{D.sure=1;b.textContent='Kliknite još jednom za brisanje unosa'}}
+  else if(D.del!==undefined){cart.splice(+D.del,1);render();say('Stavka je uklonjena.')}
+  else if(D.next){const o=db.orders.find(x=>x.id===D.next);o.st++;save();render();say(`${o.id}: ${ST[o.st]}`)}
+  else if(D.x){const o=db.orders.find(x=>x.id===D.x);o.x=true;o.l.forEach(l=>item(l.s).q+=l.q);save();render();say(`${o.id} je otkazana, zaliha je vraćena.`)}
+  else if(D.pr){const[a,i]=D.pr.split('|');printDoc(a,i)}
+  else if(D.in){const q=whole($('#in-'+D.in).value);if(!q)return say('Količina mora biti cijeli broj veći od nule.','r');item(D.in).q+=q;save();render();say(`Zaprimljeno ${q} kom: ${item(D.in).n}`)}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='kupac'&&cust&&!customer(cust))say('Kupac nije na popisu.','r');
+  if(e.target.id==='fs'){flt.s=e.target.value;$('#tb').innerHTML=rows()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='kupac'){cust=e.target.value.trim();$('#box').innerHTML=vCart()}if(e.target.id==='fq'){flt.q=e.target.value;$('#tb').innerHTML=rows()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='art'||e.target.id==='kol')){e.preventDefault();add()}});
+render();
+</script>
+</body>
+</html>
